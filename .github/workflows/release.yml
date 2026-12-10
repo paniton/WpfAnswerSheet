@@ -85,4 +85,5 @@ jobs:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: WpfAnswerSheet ${{ steps.meta.outputs.tag }}
           files: ${{ steps.meta.outputs.zip_path }}
-          generate_notes: true
+          overwrite_files: true
+          generate_release_notes: true
