@@ -80,10 +80,20 @@ jobs:
           "zip_path=artifacts/$zipName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Create GitHub Release and upload archive
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.meta.outputs.tag }}
-          name: WpfAnswerSheet ${{ steps.meta.outputs.tag }}
-          files: ${{ steps.meta.outputs.zip_path }}
-          overwrite_files: true
-          generate_release_notes: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ steps.meta.outputs.tag }}
+          RELEASE_TITLE: WpfAnswerSheet ${{ steps.meta.outputs.tag }}
+          ZIP_PATH: ${{ steps.meta.outputs.zip_path }}
+        run: |
+          if (-not (Test-Path $env:ZIP_PATH)) {
+            throw "Zip file not found before upload: $env:ZIP_PATH"
+          }
+          gh release view $env:TAG_NAME --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG_NAME --title $env:RELEASE_TITLE --generate-notes
+          } else {
+            gh release edit $env:TAG_NAME --title $env:RELEASE_TITLE
+          }
+          gh release upload $env:TAG_NAME $env:ZIP_PATH --clobber
