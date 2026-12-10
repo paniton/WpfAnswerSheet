@@ -60,6 +60,7 @@ jobs:
         run: |
           dotnet publish .\src\WpfAnswerSheet.App\WpfAnswerSheet.App.csproj `
             -c Release `
+            -p:Platform=x64 `
             -r win-x64 `
             --self-contained true `
             -p:PublishSingleFile=true `
@@ -70,7 +71,12 @@ jobs:
         shell: pwsh
         run: |
           $zipName = "WpfAnswerSheet-${{ steps.meta.outputs.clean_tag }}-win-x64.zip"
-          Compress-Archive -Path .\artifacts\publish\* -DestinationPath ".\artifacts\$zipName" -Force
+          $outZip = Join-Path ".\artifacts" $zipName
+          Compress-Archive -Path .\artifacts\publish\* -DestinationPath $outZip -Force
+          if (-not (Test-Path $outZip)) {
+            throw "Release archive was not created at: $outZip"
+          }
+          Get-Item $outZip | Format-List Name, Length, FullName
           "zip_path=artifacts/$zipName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Create GitHub Release and upload archive
