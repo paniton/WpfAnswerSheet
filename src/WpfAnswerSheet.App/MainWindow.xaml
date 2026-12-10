@@ -1,0 +1,306 @@
+﻿<Window x:Class="WpfAnswerSheet.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:WpfAnswerSheet.App.ViewModels"
+        Title="WpfAnswerSheet — OMR Designer, Batch Grader &amp; Review (x64)"
+        Height="780"
+        Width="1180"
+        MinHeight="640"
+        MinWidth="960"
+        WindowStartupLocation="CenterScreen"
+        Background="#F6F8FA">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+    </Window.Resources>
+
+    <TabControl x:Name="MainTabControl" Margin="12" Padding="8">
+        <!-- Tab 1: Sheet Designer -->
+        <TabItem x:Name="DesignerTab" Header="1. สร้างกระดาษคำตอบ (Sheet Designer)">
+            <TabItem.DataContext>
+                <vm:SheetDesignerViewModel/>
+            </TabItem.DataContext>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                <Grid MaxWidth="920">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
+                               Text="ตั้งค่าสเปกกระดาษคำตอบ A4 และสร้างไฟล์ PDF + Layout JSON"
+                               FontSize="16" FontWeight="Bold" Margin="0,0,0,14" Foreground="#1F2328"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="หัวข้อกระดาษคำตอบ:" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,6"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="จำนวนหลักรหัสนักเรียน (1–20):" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding StudentIdDigits, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,6" Width="120" HorizontalAlignment="Left"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="จำนวนหลักรหัสวิชา (1–12):" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding SubjectDigits, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,6" Width="120" HorizontalAlignment="Left"/>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="จำนวนข้อสอบ (1–100):" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding QuestionCount, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,6" Width="120" HorizontalAlignment="Left"/>
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="จำนวนตัวเลือก (2–10):" VerticalAlignment="Center" Margin="0,6"/>
+                    <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding ChoiceCountOptions}" SelectedItem="{Binding ChoiceCount}" Padding="6,4" Margin="0,6" Width="120" HorizontalAlignment="Left"/>
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="รหัสนักเรียนพิมพ์ล่วงหน้า:" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding PrefilledStudentId, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,6" Width="220" HorizontalAlignment="Left"/>
+
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="รหัสวิชาพิมพ์ล่วงหน้า:" VerticalAlignment="Center" Margin="0,6"/>
+                    <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding PrefilledSubjectCode, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,6" Width="220" HorizontalAlignment="Left"/>
+
+                    <TextBlock Grid.Row="8" Grid.Column="0" Text="ไฟล์ PDF / Layout JSON:" VerticalAlignment="Top" Margin="0,8"/>
+                    <StackPanel Grid.Row="8" Grid.Column="1" Margin="0,6">
+                        <DockPanel Margin="0,0,0,6">
+                            <Button Content="เลือก PDF..." Command="{Binding BrowsePdfCommand}" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,4"/>
+                            <TextBox Text="{Binding OutputPdfPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <Button Content="เลือก JSON..." Command="{Binding BrowseJsonCommand}" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,4"/>
+                            <TextBox Text="{Binding OutputLayoutJsonPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                        </DockPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="9" Grid.Column="1" Margin="0,12,0,0">
+                        <Button Content="สร้าง PDF และ Layout JSON"
+                                Command="{Binding GenerateCommand}"
+                                Padding="16,8" FontWeight="SemiBold"
+                                HorizontalAlignment="Left"/>
+
+                        <Border Margin="0,12,0,0" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                                Background="#FFFFFF" BorderBrush="#D0D7DE">
+                            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12.5" Foreground="#1F2328"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- Tab 2: Batch Grading, Review & Export -->
+        <TabItem x:Name="BatchTab" Header="2. ตรวจแบบ Batch, Review และส่งออก Excel">
+            <TabItem.DataContext>
+                <vm:BatchGradingViewModel/>
+            </TabItem.DataContext>
+
+            <Grid Margin="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top Configuration Panel -->
+                <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="ไฟล์ Layout JSON:" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding LayoutJsonPath, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,4,8,4"/>
+                        <Button Grid.Row="0" Grid.Column="2" Content="เลือก Layout..." Command="{Binding BrowseLayoutJsonCommand}" Padding="10,4" Margin="0,4"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="รหัสวิชา / คะแนน / เกณฑ์:" VerticalAlignment="Center" Margin="0,4"/>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="วิชา:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBox Text="{Binding SubjectCode, UpdateSourceTrigger=PropertyChanged}" Width="90" Padding="6,4" Margin="0,0,12,0"/>
+
+                            <TextBlock Text="คะแนน/ข้อ:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBox Text="{Binding PointsPerQuestion, UpdateSourceTrigger=PropertyChanged}" Width="70" Padding="6,4" Margin="0,0,12,0"/>
+
+                            <TextBlock Text="MarkFillThreshold (0.10–0.90):" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBox Text="{Binding MarkFillThreshold, UpdateSourceTrigger=PropertyChanged}" Width="70" Padding="6,4"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="เฉลยคำตอบ:" VerticalAlignment="Center" Margin="0,4"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AnswerKeyInput, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,4,8,4"/>
+                        <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Margin="0,4">
+                            <Button Content="นำเข้าเฉลย..." Command="{Binding ImportAnswerKeyCommand}" Padding="10,4" Margin="0,0,6,0"/>
+                            <Button Content="บันทึกเฉลย..." Command="{Binding ExportAnswerKeyCommand}" Padding="10,4"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="ไฟล์สแกนและการทำงาน:" VerticalAlignment="Center" Margin="0,6,0,0"/>
+                        <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="เพิ่มภาพสแกน..." Command="{Binding AddScanFilesCommand}" Padding="10,5" Margin="0,0,6,0"/>
+                            <Button Content="ล้างรายการ" Command="{Binding ClearFilesCommand}" Padding="10,5" Margin="0,0,12,0"/>
+                            <Button Content="เริ่มตรวจแบบ Batch" Command="{Binding RunBatchGradingCommand}" Padding="14,5" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                            <Button Content="ส่งออก Excel (.xlsx)" Command="{Binding ExportExcelCommand}" Padding="14,5" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Main Split Content: Left Batch Table, Right Warnings & Review Panel -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.35*"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Batch Results Table -->
+                    <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,6,0">
+                        <DockPanel>
+                            <TextBlock Text="ผลการตรวจรายแผ่น (คลิกเพื่อตรวจสอบ / Review)" DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <DataGrid ItemsSource="{Binding BatchResultRows}"
+                                      SelectedItem="{Binding SelectedBatchRow, Mode=TwoWay}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      SelectionMode="Single"
+                                      GridLinesVisibility="Horizontal"
+                                      HeadersVisibility="Column">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsReviewed}" Value="True">
+                                                <Setter Property="Background" Value="#EAF6EE"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ไฟล์" Binding="{Binding FileName}" Width="*"/>
+                                    <DataGridTextColumn Header="รหัสนักเรียน" Binding="{Binding GradedResult.StudentId}" Width="120"/>
+                                    <DataGridTextColumn Header="คะแนน" Binding="{Binding GradedResult.Score}" Width="68"/>
+                                    <DataGridTextColumn Header="ถูก" Binding="{Binding GradedResult.CorrectCount}" Width="46"/>
+                                    <DataGridTextColumn Header="ผิด" Binding="{Binding GradedResult.WrongCount}" Width="46"/>
+                                    <DataGridTextColumn Header="ว่าง" Binding="{Binding GradedResult.BlankCount}" Width="46"/>
+                                    <DataGridTextColumn Header="ซ้ำ" Binding="{Binding GradedResult.MultiMarkCount}" Width="46"/>
+                                    <DataGridTextColumn Header="สถานะ Review" Binding="{Binding ReviewStatusText}" Width="105"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Right Panel: Warnings + Review Issues -->
+                    <Grid Grid.Column="1" Margin="6,0,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Per-sheet Warnings Box -->
+                        <Border Grid.Row="0" Margin="0,0,0,8" Padding="10,8" CornerRadius="6" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#F4F6F9"/>
+                                    <Setter Property="BorderBrush" Value="#D0D7DE"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSelectedSheetWarnings}" Value="True">
+                                            <Setter Property="Background" Value="#FFF8E6"/>
+                                            <Setter Property="BorderBrush" Value="#E0A800"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding SelectedSheetWarningsText}"
+                                       TextWrapping="Wrap"
+                                       FontSize="12.5"
+                                       Foreground="#1F2328"/>
+                        </Border>
+
+                        <!-- Review Panel -->
+                        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="6" Padding="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="1.1*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="รายการข้อที่ต้อง Review (BLANK / MULTI_MARK)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+
+                                <DataGrid Grid.Row="1"
+                                          ItemsSource="{Binding ReviewIssues}"
+                                          SelectedItem="{Binding SelectedReviewIssue, Mode=TwoWay}"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          SelectionMode="Single"
+                                          Margin="0,0,0,8">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="ข้อ" Binding="{Binding QuestionNumber}" IsReadOnly="True" Width="50"/>
+                                        <DataGridTextColumn Header="ผลเดิม" Binding="{Binding OriginalStatusText}" IsReadOnly="True" Width="125"/>
+                                        <DataGridTextColumn Header="เฉลย" Binding="{Binding CorrectAnswer}" IsReadOnly="True" Width="55"/>
+                                        <DataGridTemplateColumn Header="แก้เป็น" Width="80">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding OverrideChoice}" VerticalAlignment="Center" Padding="4,0"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                            <DataGridTemplateColumn.CellEditingTemplate>
+                                                <DataTemplate>
+                                                    <ComboBox ItemsSource="{Binding AvailableChoices}"
+                                                              SelectedItem="{Binding OverrideChoice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              IsEditable="False"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellEditingTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="สถานะใหม่" Binding="{Binding EffectiveStatusText}" IsReadOnly="True" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- Row Crop Preview of Selected Review Issue -->
+                                <Border Grid.Row="2" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="4" Padding="6" Background="#F9FAFB" Margin="0,0,0,8"
+                                        Visibility="{Binding SelectedReviewIssue, Converter={StaticResource BoolToVisConverter}}">
+                                    <StackPanel>
+                                        <TextBlock Text="ภาพครอปแถวคำตอบของข้อที่เลือก (อิงภาพที่จัดแนวและหมุนกลับหัวแล้ว):"
+                                                   FontSize="12" Foreground="#57606A" Margin="0,0,0,4"/>
+                                        <Image Source="{Binding SelectedReviewIssue.CropImage}"
+                                               Height="76"
+                                               Stretch="Uniform"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Grid.Row="3"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Right">
+                                    <Button Content="ล้าง Override ข้อที่เลือก"
+                                            Command="{Binding ClearSelectedOverrideCommand}"
+                                            Padding="10,6"
+                                            Margin="0,0,6,0"/>
+                                    <Button Content="ล้างทั้งแผ่น"
+                                            Command="{Binding ClearAllOverridesForSheetCommand}"
+                                            Padding="10,6"
+                                            Margin="0,0,8,0"/>
+                                    <Button Content="บันทึกการแก้ไขและคำนวณคะแนนใหม่"
+                                            Command="{Binding ApplyReviewCommand}"
+                                            Padding="12,6"
+                                            FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- Status Bar -->
+                <Border Grid.Row="2" Margin="0,8,0,0" Padding="10,7" CornerRadius="6" BorderThickness="1"
+                        Background="#FFFFFF" BorderBrush="#D0D7DE">
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12.5" Foreground="#1F2328"/>
+                </Border>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Window>

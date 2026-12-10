@@ -1,0 +1,82 @@
+name: Release WpfAnswerSheet (win-x64)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag name (e.g., v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Resolve release tag
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ inputs.tag_name }}"
+          } else {
+            $tag = "${{ github.ref_name }}"
+          }
+          $cleanTag = $tag.TrimStart('v')
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "clean_tag=$cleanTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Restore dependencies
+        shell: pwsh
+        run: dotnet restore .\WpfAnswerSheet.sln -p:Platform=x64
+
+      - name: Build solution (Debug x64)
+        shell: pwsh
+        run: dotnet build .\WpfAnswerSheet.sln -c Debug -p:Platform=x64 --no-restore
+
+      - name: Run unit tests (Debug x64)
+        shell: pwsh
+        run: dotnet test .\tests\WpfAnswerSheet.Tests\WpfAnswerSheet.Tests.csproj -c Debug -p:Platform=x64 --no-build --verbosity normal
+
+      - name: Publish self-contained win-x64 app (Release)
+        shell: pwsh
+        run: |
+          dotnet publish .\src\WpfAnswerSheet.App\WpfAnswerSheet.App.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o .\artifacts\publish
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          $zipName = "WpfAnswerSheet-${{ steps.meta.outputs.clean_tag }}-win-x64.zip"
+          Compress-Archive -Path .\artifacts\publish\* -DestinationPath ".\artifacts\$zipName" -Force
+          "zip_path=artifacts/$zipName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Create GitHub Release and upload archive
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: WpfAnswerSheet ${{ steps.meta.outputs.tag }}
+          files: ${{ steps.meta.outputs.zip_path }}
+          generate_notes: true

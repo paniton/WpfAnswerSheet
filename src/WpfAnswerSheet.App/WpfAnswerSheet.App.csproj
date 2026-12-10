@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WpfAnswerSheet.Core\WpfAnswerSheet.Core.csproj" />
+    <ProjectReference Include="..\WpfAnswerSheet.ExcelExport\WpfAnswerSheet.ExcelExport.csproj" />
+    <ProjectReference Include="..\WpfAnswerSheet.OmrEngine\WpfAnswerSheet.OmrEngine.csproj" />
+    <ProjectReference Include="..\WpfAnswerSheet.PdfGen\WpfAnswerSheet.PdfGen.csproj" />
+  </ItemGroup>
+
+</Project>
