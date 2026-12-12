@@ -65,6 +65,8 @@ jobs:
             --self-contained true `
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
             -o .\artifacts\publish
 
       - name: Package release archive
@@ -74,6 +76,7 @@ jobs:
           INPUT_TAG: ${{ inputs.tag_name }}
           REF_NAME: ${{ github.ref_name }}
         run: |
+          Get-ChildItem .\artifacts\publish -Filter *.pdb -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force
           $tag = if ($env:EVENT_NAME -eq "workflow_dispatch") { $env:INPUT_TAG } else { $env:REF_NAME }
           $cleanTag = $tag.TrimStart('v')
           $zipName = "WpfAnswerSheet-$cleanTag-win-x64.zip"
